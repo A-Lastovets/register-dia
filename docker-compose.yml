@@ -1,0 +1,30 @@
+services:
+  reestr-processor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reestr-processor
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # Монтування логів для зручності перегляду
+      - ./logs:/app/logs
+      # Монтування тимчасових файлів (опціонально)
+      - ./tmp:/app/tmp
+    environment:
+      # Переконатися що Python виводить логи без буферизації
+      - PYTHONUNBUFFERED=1
+    # Healthcheck (опціонально, для моніторингу)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    # Логування
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
